@@ -1,0 +1,46 @@
+name: Portable game
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run offline
+      - run: npm run smoke -- "file://$PWD/offline/index.html"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: game
+          path: offline/index.html
+          if-no-files-found: error
+  release:
+    needs: package
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: game
+      - name: Publish and verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mv index.html Keytrace.html
+          gh release create "$GITHUB_REF_NAME" Keytrace.html --verify-tag --title "Keytrace $GITHUB_REF_NAME" --notes "Скачайте Keytrace.html и откройте в браузере с WebGL 2. Для игры не нужен сервер или подключение к интернету."
+          gh release download "$GITHUB_REF_NAME" -p Keytrace.html -D verified
+          cmp Keytrace.html verified/Keytrace.html

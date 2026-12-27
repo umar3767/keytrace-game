@@ -8,11 +8,13 @@ permissions:
   contents: read
 jobs:
   check:
+    outputs:
+      pages: ${{ steps.site.outputs.enabled }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
@@ -25,13 +27,24 @@ jobs:
           npm run preview -- --host 127.0.0.1 &
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:4173/keytrace-game/
           npm run smoke -- http://127.0.0.1:4173/keytrace-game/
+      - name: Check Pages availability
+        if: github.event_name != 'pull_request'
+        id: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.has_pages')
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+          if [ "$enabled" != true ]; then
+            echo "::warning::Enable GitHub Actions in Settings → Pages, then run Keytrace again."
+          fi
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
           path: dist
   publish:
     needs: check
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && needs.check.outputs.pages == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     concurrency: pages
@@ -43,8 +56,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
