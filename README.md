@@ -1,5 +1,7 @@
 # Keytrace
 
+**[Играть в браузере](https://umar3767.github.io/keytrace-game/)**
+
 [Скачать Keytrace.html](https://github.com/umar3767/keytrace-game/releases/download/v1.0.0/Keytrace.html) · [Выпуск 1.0.0](https://github.com/umar3767/keytrace-game/releases/tag/v1.0.0)
 
 Откройте скачанный файл в браузере. Интернет и установка зависимостей для игры не требуются.
