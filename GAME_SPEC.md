@@ -14,7 +14,7 @@ Suggested score by number of slowdowns already used: 0→100, 1→80, 2→60, 3�
 - Make replay order deterministic. Each replay uses the identical answer and key sequence; only timing changes. Prevent overlapping animations, stale timers, duplicate scoring, and state races.
 - Use a curated list of common Russian words and unambiguous phrases with 1–3 words. Avoid punctuation, numbers, ё/е ambiguity, proper names, and homographs whose spelling or key path is confusing. Use the exact physical mapping for every allowed character.
 - Compare guesses after trimming, collapsing whitespace, and ignoring letter case. Do not accept partial matches.
-- On phones, the camera and framing must leave the keyboard legible, and the answer input must work with the on-screen keyboard without hiding essential controls.
+- Desktop and phone are equally important target platforms. Support mouse and keyboard on desktop and touch plus the on-screen keyboard on phones. Responsive layout must preserve full visibility of the keyboard, hand, pressed keys, score, replay control, and answer workflow in portrait and landscape. Avoid horizontal scrolling, clipped controls, accidental page gestures, tiny targets, and excessive GPU load. Test at representative mobile and desktop viewports and correct the issues found.
 - Avoid external calls or accounts for the core game. Persistence of best/total score may be local.
 
 ## Acceptance examples
